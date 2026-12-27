@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { areas, questions, site, topics } from "@/lib/roofing-data";
+import { areaGuideBySlug } from "@/lib/area-guides";
 import { featuredGuideBySlug } from "@/lib/featured-guides";
 import { homeownerGuides } from "@/lib/homeowner-guides";
 import { roofVideos } from "@/lib/roof-videos";
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...fixed.map(path => ({ url: new URL(path, site.url).href })),
     ...topics.map(topic => ({ url: `${site.url}/topics/${topic.slug}` })),
     ...questions.map(question => ({ url: `${site.url}/questions/${question.slug}`, ...(featuredGuideBySlug(question.slug)?.updatedISO ? {lastModified: featuredGuideBySlug(question.slug)!.updatedISO} : {}) })),
-    ...areas.map(area => ({ url: `${site.url}/areas/${area.slug}` })),
+    ...areas.map(area => ({ url: `${site.url}/areas/${area.slug}`, ...(areaGuideBySlug(area.slug)?.updatedISO ? {lastModified: areaGuideBySlug(area.slug)!.updatedISO} : {}) })),
     ...homeownerGuides.map(guide => ({ url: `${site.url}/guides/${guide.slug}`, lastModified: "2026-09-07" })),
   ];
 }
