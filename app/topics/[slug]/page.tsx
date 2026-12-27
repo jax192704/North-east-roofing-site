@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { questionBySlug, questionsForTopic, topicBySlug, topics } from "@/lib/roofing-data";
 import { HomeownerGuideLinks } from "@/components/homeowner-guide-links";
+import { featuredGuideBySlug } from "@/lib/featured-guides";
 import { pageMetadata } from "@/lib/seo";
 export function generateStaticParams(){return topics.map(topic=>({slug:topic.slug}))}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -17,7 +18,9 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const topic = topicBySlug(slug);
   if (!topic) notFound();
-  const items = questionsForTopic(slug);
+  const items = questionsForTopic(slug).slice().sort((a, b) =>
+    Number(Boolean(featuredGuideBySlug(b.slug))) - Number(Boolean(featuredGuideBySlug(a.slug)))
+  );
   return <main>
     <section className="page-hero"><div className="container-wide"><p className="eyebrow light">Roofing topic</p><h1>{topic.name}</h1><p>{topic.description}</p></div></section>
     <HomeownerGuideLinks topicSlug={slug}/>
